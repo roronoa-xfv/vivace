@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ensamble Vivace · Elegí tu Música</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@200;300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mahogany:#4a1f0e;
+  --wood:#7b3f1e;
+  --gold:#c9a84c;
+  --gold-light:#e8c97a;
+  --gold-pale:#f5edd6;
+  --cream:#f5f0e8;
+  --warm-white:#faf8f4;
+  --text-dark:#2a1505;
+  --text-mid:#5c3d1e;
+  --shadow:rgba(74,31,14,0.18);
+  --green:#2c6b3f;
+  --green-light:#e8f5ee;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Josefin Sans',sans-serif;background:var(--cream);color:var(--text-dark);min-height:100vh;overflow-x:hidden;}
+
+/* ── WELCOME SCREEN ── */
+#welcomeScreen {
+  position:fixed;inset:0;z-index:1000;background:linear-gradient(160deg,var(--mahogany) 0%,#2a0f05 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;
+  transition:opacity .6s, transform .6s;
+}
+#welcomeScreen.hidden{opacity:0;transform:scale(1.03);pointer-events:none;}
+.w-logo{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,8vw,4rem);font-weight:300;color:var(--gold-light);letter-spacing:.2em;text-transform:uppercase;}
+.w-line{width:80px;height:1px;background:var(--gold);margin:1.2rem auto;opacity:.7;}
+.w-subtitle{font-size:.72rem;letter-spacing:.35em;color:rgba(232,201,122,.65);text-transform:uppercase;margin-bottom:2.5rem;}
+.w-tagline{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,4vw,1.5rem);color:rgba(245,240,232,.85);font-style:italic;font-weight:300;max-width:480px;line-height:1.7;margin-bottom:.8rem;}
+.w-desc{font-size:.75rem;color:rgba(245,240,232,.5);letter-spacing:.06em;max-width:400px;line-height:1.8;margin-bottom:2.5rem;}
+.w-btn{background:var(--gold);color:var(--mahogany);border:none;padding:.85rem 2.5rem;font-family:'Josefin Sans',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:background .2s,transform .1s;box-shadow:0 4px 20px rgba(201,168,76,.3);}
+.w-btn:hover{background:var(--gold-light);transform:translateY(-1px);}
+.w-footer{position:absolute;bottom:2rem;font-size:.65rem;color:rgba(232,201,122,.35);letter-spacing:.12em;}
+
+/* ── HEADER ── */
+header{background:linear-gradient(160deg,var(--mahogany) 0%,var(--wood) 100%);padding:1.8rem 1.5rem 1.5rem;text-align:center;position:relative;overflow:hidden;}
+header::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 30px,rgba(201,168,76,.04) 30px,rgba(201,168,76,.04) 31px);}
+.header-logo{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,6vw,2.6rem);font-weight:300;color:var(--gold-light);letter-spacing:.18em;text-transform:uppercase;position:relative;}
+.header-sub{font-size:.65rem;letter-spacing:.3em;color:rgba(232,201,122,.6);text-transform:uppercase;margin-top:.3rem;position:relative;}
+.gold-line{width:60px;height:1px;background:var(--gold);margin:.9rem auto;opacity:.7;position:relative;}
+.header-tagline{font-family:'Cormorant Garamond',serif;font-size:clamp(.9rem,3vw,1.1rem);color:rgba(245,240,232,.75);font-style:italic;font-weight:300;position:relative;}
+
+/* ── STEP INDICATOR ── */
+.steps{display:flex;justify-content:center;gap:0;background:var(--warm-white);border-bottom:1px solid rgba(74,31,14,.1);overflow-x:auto;}
+.step-item{display:flex;align-items:center;gap:.5rem;padding:.9rem 1.2rem;font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-mid);opacity:.45;cursor:default;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;}
+.step-item.active{opacity:1;border-bottom-color:var(--gold);color:var(--mahogany);}
+.step-item.done{opacity:.7;color:var(--green);}
+.step-num{width:20px;height:20px;border-radius:50%;background:rgba(74,31,14,.12);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;flex-shrink:0;}
+.step-item.active .step-num{background:var(--gold);color:var(--mahogany);}
+.step-item.done .step-num{background:var(--green);color:#fff;}
+
+/* ── SEARCH & FILTERS BAR ── */
+.toolbar{background:var(--warm-white);border-bottom:1px solid rgba(74,31,14,.1);padding:.8rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px var(--shadow);}
+.search-wrap{position:relative;flex:1;min-width:200px;}
+.search-wrap input{width:100%;padding:.55rem .85rem .55rem 2.4rem;border:1px solid rgba(74,31,14,.22);border-radius:20px;font-family:'Josefin Sans',sans-serif;font-size:.8rem;background:var(--cream);color:var(--text-dark);outline:none;transition:border-color .2s;}
+.search-wrap input:focus{border-color:var(--gold);}
+.search-icon{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);font-size:.85rem;pointer-events:none;opacity:.45;}
+.filter-btn{padding:.5rem .9rem;border:1px solid rgba(74,31,14,.22);border-radius:20px;background:var(--cream);color:var(--text-mid);font-family:'Josefin Sans',sans-serif;font-size:.72rem;cursor:pointer;letter-spacing:.06em;transition:all .2s;white-space:nowrap;}
+.filter-btn:hover,.filter-btn.active{background:var(--mahogany);color:var(--gold-light);border-color:var(--mahogany);}
+.filters-row{display:flex;flex-wrap:wrap;gap:.4rem;width:100%;}
+
+/* ── CONTENT ── */
+.content{padding:1.2rem 1rem 120px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:400;color:var(--mahogany);margin-bottom:.2rem;}
+.section-sub{font-size:.7rem;color:var(--text-mid);letter-spacing:.08em;margin-bottom:1.2rem;}
+
+/* ── PROGRAM GROUPS ── */
+.prog-group{margin-bottom:1.5rem;background:var(--warm-white);border-radius:6px;overflow:hidden;box-shadow:0 1px 8px rgba(74,31,14,.08);}
+.prog-header{padding:.8rem 1rem;background:linear-gradient(90deg,var(--mahogany),var(--wood));display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.prog-name{font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--gold-light);font-weight:400;letter-spacing:.05em;}
+.prog-count{font-size:.65rem;color:rgba(232,201,122,.6);letter-spacing:.1em;}
+.prog-chevron{color:var(--gold);font-size:.7rem;transition:transform .3s;}
+.prog-group.collapsed .prog-chevron{transform:rotate(-90deg);}
+.prog-songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.5rem;padding:.7rem;}
+.prog-group.collapsed .prog-songs{display:none;}
+
+/* ── SONG CARD ── */
+.song-card{border:1.5px solid rgba(74,31,14,.1);border-radius:5px;padding:.7rem .8rem;cursor:pointer;transition:all .18s;background:var(--cream);position:relative;user-select:none;}
+.song-card:hover{border-color:var(--gold);box-shadow:0 2px 10px rgba(201,168,76,.18);transform:translateY(-1px);}
+.song-card.selected{border-color:var(--gold);background:var(--gold-pale);box-shadow:0 2px 12px rgba(201,168,76,.3);}
+.song-card.selected::after{content:'✓';position:absolute;top:.4rem;right:.5rem;color:var(--gold);font-size:.75rem;font-weight:700;}
+.card-name{font-size:.8rem;font-weight:400;color:var(--text-dark);line-height:1.3;margin-bottom:.2rem;padding-right:1rem;}
+.card-autor{font-size:.67rem;color:var(--text-mid);opacity:.75;}
+.card-tags{display:flex;flex-wrap:wrap;gap:.2rem;margin-top:.35rem;}
+.card-tag{font-size:.6rem;padding:.1rem .4rem;background:rgba(74,31,14,.07);border-radius:10px;color:var(--text-mid);}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:3rem 1.5rem;color:var(--text-mid);opacity:.6;}
+.empty-icon{font-size:2.5rem;margin-bottom:.8rem;}
+
+/* ── FLOATING SELECTION BAR ── */
+#selBar{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(160deg,var(--mahogany),var(--wood));padding:1rem 1.2rem;display:flex;align-items:center;gap:.8rem;box-shadow:0 -4px 20px rgba(74,31,14,.3);z-index:200;transform:translateY(100%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);}
+#selBar.visible{transform:translateY(0);}
+.sel-count{flex:1;}
+.sel-count-num{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold-light);line-height:1;}
+.sel-count-label{font-size:.62rem;color:rgba(232,201,122,.6);letter-spacing:.12em;text-transform:uppercase;}
+.sel-preview{flex:2;font-size:.72rem;color:rgba(245,240,232,.6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:none;}
+@media(min-width:500px){.sel-preview{display:block;}}
+.btn-ver{background:rgba(255,255,255,.1);border:1px solid rgba(232,201,122,.3);color:var(--gold-light);padding:.5rem 1rem;font-family:'Josefin Sans',sans-serif;font-size:.72rem;letter-spacing:.1em;cursor:pointer;border-radius:2px;transition:all .2s;white-space:nowrap;}
+.btn-ver:hover{background:rgba(255,255,255,.18);}
+.btn-continuar{background:var(--gold);color:var(--mahogany);border:none;padding:.6rem 1.3rem;font-family:'Josefin Sans',sans-serif;font-size:.78rem;font-weight:600;letter-spacing:.1em;cursor:pointer;border-radius:2px;transition:all .2s;white-space:nowrap;}
+.btn-continuar:hover{background:var(--gold-light);}
+
+/* ── MY LIST MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(20,8,2,.6);z-index:300;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-sheet{background:var(--warm-white);width:100%;max-width:600px;border-radius:12px 12px 0 0;max-height:85vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);}
+.modal-overlay.open .modal-sheet{transform:translateY(0);}
+.modal-handle{width:40px;height:4px;background:rgba(74,31,14,.2);border-radius:2px;margin:.8rem auto .2rem;}
+.modal-header{padding:.8rem 1.2rem .6rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(74,31,14,.1);}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--mahogany);}
+.modal-close{background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text-mid);padding:.2rem;}
+.modal-body{overflow-y:auto;padding:.8rem 1.2rem;flex:1;}
+.list-item{display:flex;align-items:center;gap:.7rem;padding:.65rem 0;border-bottom:1px solid rgba(74,31,14,.07);}
+.list-num{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--gold);min-width:1.5rem;text-align:right;opacity:.8;}
+.list-info{flex:1;}
+.list-name{font-size:.82rem;color:var(--text-dark);}
+.list-autor{font-size:.67rem;color:var(--text-mid);opacity:.75;}
+.list-remove{background:none;border:none;font-size:.8rem;cursor:pointer;color:rgba(180,40,40,.35);padding:.2rem .4rem;transition:color .2s;border-radius:3px;}
+.list-remove:hover{color:rgba(180,40,40,.85);background:rgba(180,40,40,.08);}
+.modal-footer{padding:.8rem 1.2rem;border-top:1px solid rgba(74,31,14,.1);display:flex;gap:.6rem;}
+.btn-enviar{flex:1;background:var(--gold);color:var(--mahogany);border:none;padding:.75rem;font-family:'Josefin Sans',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.1em;cursor:pointer;border-radius:3px;transition:all .2s;}
+.btn-enviar:hover{background:var(--gold-light);}
+.btn-limpiar{background:none;border:1px solid rgba(74,31,14,.2);color:var(--text-mid);padding:.75rem 1rem;font-family:'Josefin Sans',sans-serif;font-size:.75rem;cursor:pointer;border-radius:3px;transition:all .2s;}
+.btn-limpiar:hover{border-color:rgba(74,31,14,.4);}
+
+/* ── SEND SCREEN ── */
+#sendScreen{display:none;padding:2rem 1.2rem 100px;}
+.send-card{background:var(--warm-white);border-radius:8px;padding:1.5rem;max-width:520px;margin:0 auto;box-shadow:0 2px 16px rgba(74,31,14,.1);}
+.send-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--mahogany);margin-bottom:.3rem;}
+.send-sub{font-size:.72rem;color:var(--text-mid);margin-bottom:1.4rem;line-height:1.7;}
+.form-field{margin-bottom:1rem;}
+.form-label{display:block;font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-mid);margin-bottom:.35rem;}
+.form-input{width:100%;padding:.6rem .85rem;border:1px solid rgba(74,31,14,.2);border-radius:4px;font-family:'Josefin Sans',sans-serif;font-size:.82rem;background:var(--cream);color:var(--text-dark);outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--gold);}
+textarea.form-input{min-height:80px;resize:vertical;}
+.send-summary{background:var(--gold-pale);border:1px solid rgba(201,168,76,.3);border-radius:4px;padding:.85rem;margin-bottom:1.2rem;}
+.send-summary-title{font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--text-mid);margin-bottom:.5rem;}
+.send-songs{font-size:.78rem;color:var(--text-dark);line-height:2;list-style:none;}
+.send-songs li::before{content:'♪ ';color:var(--gold);font-size:.65rem;}
+.btn-send-final{width:100%;background:var(--mahogany);color:var(--gold-light);border:none;padding:.85rem;font-family:'Josefin Sans',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;border-radius:3px;margin-top:.5rem;transition:all .2s;}
+.btn-send-final:hover{background:var(--wood);}
+.btn-back{width:100%;background:none;border:1px solid rgba(74,31,14,.18);color:var(--text-mid);padding:.65rem;font-family:'Josefin Sans',sans-serif;font-size:.75rem;cursor:pointer;border-radius:3px;margin-top:.5rem;transition:all .2s;}
+.btn-back:hover{border-color:rgba(74,31,14,.4);}
+
+/* ── SUCCESS ── */
+#successScreen{display:none;position:fixed;inset:0;background:linear-gradient(160deg,#1a3a22,#0d2016);z-index:500;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;}
+#successScreen.visible{display:flex;}
+.success-icon{font-size:4rem;margin-bottom:1.5rem;animation:pop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.success-title{font-family:'Cormorant Garamond',serif;font-size:2rem;color:#a8e0b8;font-weight:300;margin-bottom:.6rem;}
+.success-body{font-size:.8rem;color:rgba(168,224,184,.65);max-width:340px;line-height:1.8;margin-bottom:2rem;}
+.success-btn{background:rgba(168,224,184,.15);border:1px solid rgba(168,224,184,.3);color:#a8e0b8;padding:.7rem 1.8rem;font-family:'Josefin Sans',sans-serif;font-size:.78rem;letter-spacing:.1em;cursor:pointer;border-radius:2px;transition:all .2s;}
+.success-btn:hover{background:rgba(168,224,184,.25);}
+
+/* ── WA BUTTON ── */
+.wa-btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;background:#25d366;color:#fff;border:none;padding:.85rem;font-family:'Josefin Sans',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.1em;cursor:pointer;border-radius:3px;margin-top:.4rem;transition:all .2s;text-decoration:none;}
+.wa-btn:hover{background:#20ba5a;}
+.wa-icon{font-size:1.1rem;}
+
+/* ── SEARCH HIGHLIGHT ── */
+.highlight{background:rgba(201,168,76,.35);border-radius:2px;padding:0 1px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:400px){
+  .prog-songs{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+}
+@media(min-width:700px){
+  .prog-songs{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));}
+  .content{padding:1.5rem 2rem 120px;}
+}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="welcomeScreen">
+  <div class="w-logo">Ensamble Vivace</div>
+  <div class="w-line"></div>
+  <div class="w-subtitle">Cuarteto de cuerdas · Salta, Argentina</div>
+  <div class="w-tagline">Elegí la música que va a acompañar tu momento especial</div>
+  <div class="w-desc">Explorá nuestro repertorio y armá tu lista de canciones favoritas.<br>Nosotros hacemos el resto.</div>
+  <button class="w-btn" onclick="startApp()">✦ Explorar repertorio</button>
+  <div class="w-footer">📱 3874043274 · @vivacensamble</div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-logo">Ensamble Vivace</div>
+  <div class="gold-line"></div>
+  <div class="header-sub">Seleccioná las canciones que quisieras escuchar</div>
+</header>
+
+<!-- STEPS -->
+<div class="steps" id="stepsBar">
+  <div class="step-item active" id="step1"><div class="step-num">1</div><span>Elegí canciones</span></div>
+  <div class="step-item" id="step2"><div class="step-num">2</div><span>Tu lista</span></div>
+  <div class="step-item" id="step3"><div class="step-num">3</div><span>Envianos</span></div>
+</div>
+
+<!-- MAIN CATALOG -->
+<div id="mainScreen">
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Buscar canción o artista…" oninput="renderCatalog()">
+    </div>
+    <div class="filters-row" id="filtersRow"></div>
+  </div>
+
+  <div class="content" id="catalogContent"></div>
+</div>
+
+<!-- SEND SCREEN -->
+<div id="sendScreen">
+  <div class="send-card">
+    <div class="send-title">Casi listo 🎻</div>
+    <div class="send-sub">Completá tus datos y te contactamos para confirmar todo los detalles de tu evento.</div>
+
+    <div class="send-summary">
+      <div class="send-summary-title">Tu selección · <span id="sendCount">0</span> canciones</div>
+      <ul class="send-songs" id="sendSongsList"></ul>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label">Tu nombre *</label>
+      <input type="text" class="form-input" id="fieldNombre" placeholder="¿Cómo te llamás?">
+    </div>
+    <div class="form-field">
+      <label class="form-label">WhatsApp o teléfono</label>
+      <input type="text" class="form-input" id="fieldTel" placeholder="Tu número de contacto">
+    </div>
+    <div class="form-field">
+      <label class="form-label">Tipo de evento</label>
+      <input type="text" class="form-input" id="fieldEvento" placeholder="Ej: casamiento, cumpleaños, cena corporativa…">
+    </div>
+    <div class="form-field">
+      <label class="form-label">Fecha tentativa</label>
+      <input type="text" class="form-input" id="fieldFecha" placeholder="Ej: 15 de agosto de 2025">
+    </div>
+    <div class="form-field">
+      <label class="form-label">Mensaje adicional (opcional)</label>
+      <textarea class="form-input" id="fieldMensaje" placeholder="Contanos algo más sobre tu evento, gustos musicales o consultas…"></textarea>
+    </div>
+
+    <a id="waLink" class="wa-btn" href="#" target="_blank">
+      <span class="wa-icon">💬</span> Enviar por WhatsApp
+    </a>
+    <button class="btn-back" onclick="goBack()">← Volver a elegir canciones</button>
+  </div>
+</div>
+
+<!-- FLOATING BAR -->
+<div id="selBar">
+  <div class="sel-count">
+    <div class="sel-count-num" id="selNum">0</div>
+    <div class="sel-count-label">seleccionadas</div>
+  </div>
+  <div class="sel-preview" id="selPreview"></div>
+  <button class="btn-ver" onclick="openModal()">Ver lista</button>
+  <button class="btn-continuar" onclick="goToSend()">Continuar →</button>
+</div>
+
+<!-- MY LIST MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">Mi lista de canciones</div>
+      <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-limpiar" onclick="clearAll()">Limpiar</button>
+      <button class="btn-enviar" onclick="goToSend()">Continuar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div id="successScreen">
+  <div class="success-icon">🎻</div>
+  <div class="success-title">¡Gracias!</div>
+  <div class="success-body">Tu selección fue enviada. Nos pondremos en contacto pronto para coordinar todos los detalles de tu evento.</div>
+  <button class="success-btn" onclick="resetApp()">Elegir canciones nuevamente</button>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────
+const SONGS = [
+  {id:1,cancion:"Por una Cabeza",autor:"Carlos Gardel",programa:"Postales Argentinas",tags:["tango"]},
+  {id:2,cancion:"La Cumparsita",autor:"Gerardo Matos Rodríguez",programa:"Postales Argentinas",tags:["tango"]},
+  {id:3,cancion:"Volver",autor:"Carlos Gardel",programa:"Postales Argentinas",tags:["tango"]},
+  {id:4,cancion:"El Choclo",autor:"Ángel Villoldo",programa:"Postales Argentinas",tags:["tango"]},
+  {id:5,cancion:"Adiós Nonino",autor:"Astor Piazzolla",programa:"Postales Argentinas",tags:["tango"]},
+  {id:6,cancion:"Libertango",autor:"Astor Piazzolla",programa:"Postales Argentinas",tags:["tango"]},
+  {id:7,cancion:"Oblivion",autor:"Astor Piazzolla",programa:"Postales Argentinas",tags:["tango"]},
+  {id:8,cancion:"Verano Porteño",autor:"Astor Piazzolla",programa:"Postales Argentinas",tags:["tango"]},
+  {id:9,cancion:"Milonga del Angel",autor:"Astor Piazzolla",programa:"Postales Argentinas",tags:["tango"]},
+  {id:10,cancion:"Balada para un Loco",autor:"Astor Piazzolla / Horacio Ferrer",programa:"Postales Argentinas",tags:["tango"]},
+  {id:11,cancion:"La Yumba",autor:"Osvaldo Pugliese",programa:"Postales Argentinas",tags:["tango"]},
+  {id:12,cancion:"El Día que Me Quieras",autor:"Carlos Gardel",programa:"Postales Argentinas",tags:["tango"]},
+  {id:13,cancion:"Sur",autor:"Aníbal Troilo",programa:"Postales Argentinas",tags:["tango"]},
+  {id:14,cancion:"A Media Luz",autor:"Edgardo Donato",programa:"Postales Argentinas",tags:["tango"]},
+  {id:15,cancion:"Nostalgias",autor:"Juan Carlos Cobián",programa:"Postales Argentinas",tags:["tango"]},
+  {id:16,cancion:"Night Fever",autor:"Bee Gees",programa:"Glamour en Movimiento",tags:["disco"]},
+  {id:17,cancion:"Voulez-Vous",autor:"ABBA",programa:"Glamour en Movimiento",tags:["disco"]},
+  {id:18,cancion:"Gimme! Gimme! Gimme!",autor:"ABBA",programa:"Glamour en Movimiento",tags:["disco"]},
+  {id:19,cancion:"Rasputin",autor:"Boney M",programa:"Glamour en Movimiento",tags:["disco"]},
+  {id:20,cancion:"Last Train to London",autor:"Electric Light Orchestra",programa:"Glamour en Movimiento",tags:["disco"]},
+  {id:21,cancion:"Staying Alive",autor:"Bee Gees",programa:"Glamour en Movimiento",tags:["disco"]},
+  {id:22,cancion:"YMCA",autor:"Village People",programa:"Glamour en Movimiento",tags:["disco"]},
+  {id:23,cancion:"Maniac",autor:"Michael Sembello",programa:"Glamour en Movimiento",tags:[]},
+  {id:24,cancion:"Take On Me",autor:"a-ha",programa:"Glamour en Movimiento",tags:[]},
+  {id:25,cancion:"Never Gonna Give You Up",autor:"Rick Astley",programa:"Glamour en Movimiento",tags:[]},
+  {id:26,cancion:"Let's Groove",autor:"Earth, Wind & Fire",programa:"Glamour en Movimiento",tags:["disco"]},
+  {id:27,cancion:"September",autor:"Earth, Wind & Fire",programa:"Glamour en Movimiento",tags:["disco"]},
+  {id:28,cancion:"Self Control",autor:"Raf",programa:"Glamour en Movimiento",tags:[]},
+  {id:29,cancion:"I Will Survive",autor:"Gloria Gaynor",programa:"Glamour en Movimiento",tags:["disco"]},
+  {id:30,cancion:"Uptown Funk",autor:"Mark Ronson / Bruno Mars",programa:"Glamour en Movimiento",tags:[]},
+  {id:31,cancion:"Can't Stop the Feeling",autor:"Justin Timberlake",programa:"Glamour en Movimiento",tags:[]},
+  {id:32,cancion:"Happy",autor:"Pharrell Williams",programa:"Glamour en Movimiento",tags:[]},
+  {id:33,cancion:"Treasure",autor:"Bruno Mars",programa:"Glamour en Movimiento",tags:[]},
+  {id:34,cancion:"24K Magic",autor:"Bruno Mars",programa:"Glamour en Movimiento",tags:[]},
+  {id:40,cancion:"A Sky Full of Stars",autor:"Coldplay",programa:"Luces del Presente",tags:[]},
+  {id:41,cancion:"Viva la Vida",autor:"Coldplay",programa:"Luces del Presente",tags:[]},
+  {id:42,cancion:"The Scientist",autor:"Coldplay",programa:"Luces del Presente",tags:[]},
+  {id:43,cancion:"Thinking Out Loud",autor:"Ed Sheeran",programa:"Luces del Presente",tags:["romántico"]},
+  {id:44,cancion:"Perfect",autor:"Ed Sheeran",programa:"Luces del Presente",tags:["romántico"]},
+  {id:45,cancion:"Shape of You",autor:"Ed Sheeran",programa:"Luces del Presente",tags:[]},
+  {id:46,cancion:"Rolling in the Deep",autor:"Adele",programa:"Luces del Presente",tags:[]},
+  {id:47,cancion:"Someone Like You",autor:"Adele",programa:"Luces del Presente",tags:["romántico"]},
+  {id:48,cancion:"Skyfall",autor:"Adele",programa:"Luces del Presente",tags:[]},
+  {id:49,cancion:"Blinding Lights",autor:"The Weeknd",programa:"Luces del Presente",tags:[]},
+  {id:50,cancion:"Levitating",autor:"Dua Lipa",programa:"Luces del Presente",tags:[]},
+  {id:51,cancion:"As it Was",autor:"Harry Styles",programa:"Luces del Presente",tags:[]},
+  {id:52,cancion:"Flowers",autor:"Miley Cyrus",programa:"Luces del Presente",tags:[]},
+  {id:53,cancion:"Anti-Hero",autor:"Taylor Swift",programa:"Luces del Presente",tags:[]},
+  {id:54,cancion:"Bad Guy",autor:"Billie Eilish",programa:"Luces del Presente",tags:[]},
+  {id:55,cancion:"Heat Waves",autor:"Glass Animals",programa:"Luces del Presente",tags:[]},
+  {id:57,cancion:"Chiquitita",autor:"ABBA",programa:"Luces del Presente",tags:[]},
+  {id:58,cancion:"Bohemian Like You",autor:"Dandy Warhols",programa:"Luces del Presente",tags:[]},
+  {id:60,cancion:"De Música Ligera",autor:"Soda Stereo",programa:"A.D.N.: Argentina De Noche",tags:["rock nacional"]},
+  {id:61,cancion:"Prófugos",autor:"Soda Stereo",programa:"A.D.N.: Argentina De Noche",tags:["rock nacional"]},
+  {id:62,cancion:"Seminare",autor:"Serú Girán",programa:"A.D.N.: Argentina De Noche",tags:[]},
+  {id:63,cancion:"Nos Siguen Pegando Abajo",autor:"Pappo",programa:"A.D.N.: Argentina De Noche",tags:[]},
+  {id:64,cancion:"Seguir Viviendo sin Tu Amor",autor:"Luis Alberto Spinetta",programa:"A.D.N.: Argentina De Noche",tags:[]},
+  {id:65,cancion:"Rezo por Vos",autor:"Charly García / Luis A. Spinetta",programa:"A.D.N.: Argentina De Noche",tags:[]},
+  {id:66,cancion:"Luna de Miel en la Mano",autor:"Patricio Rey y sus Redonditos",programa:"A.D.N.: Argentina De Noche",tags:["rock nacional"]},
+  {id:67,cancion:"Pronta Entrega",autor:"Patricio Rey y sus Redonditos",programa:"A.D.N.: Argentina De Noche",tags:[]},
+  {id:68,cancion:"Mariposa Tecnicolor",autor:"Fito Páez",programa:"A.D.N.: Argentina De Noche",tags:["rock nacional"]},
+  {id:69,cancion:"11 y 6",autor:"Fito Páez",programa:"A.D.N.: Argentina De Noche",tags:["rock nacional","balada"]},
+  {id:70,cancion:"Flaca",autor:"Andrés Calamaro",programa:"A.D.N.: Argentina De Noche",tags:["rock nacional"]},
+  {id:71,cancion:"Costumbres Argentinas",autor:"Los Abuelos de la Nada",programa:"A.D.N.: Argentina De Noche",tags:["rock nacional"]},
+  {id:72,cancion:"Mujer Amante",autor:"Roque Narvaja",programa:"A.D.N.: Argentina De Noche",tags:[]},
+  {id:73,cancion:"Aún Estás en Mis Sueños",autor:"Rata Blanca",programa:"A.D.N.: Argentina De Noche",tags:["rock nacional"]},
+  {id:74,cancion:"Suite de Piratas del Caribe",autor:"Klaus Badelt / Hans Zimmer",programa:"El Arte del Soundtrack",tags:[]},
+  {id:75,cancion:"Suite de El Señor de los Anillos",autor:"Howard Shore",programa:"El Arte del Soundtrack",tags:[]},
+  {id:76,cancion:"Suite de Harry Potter",autor:"John Williams",programa:"El Arte del Soundtrack",tags:[]},
+  {id:77,cancion:"Suite de Star Wars",autor:"John Williams",programa:"El Arte del Soundtrack",tags:[]},
+  {id:78,cancion:"Suite de Marvel",autor:"Various Composers",programa:"El Arte del Soundtrack",tags:[]},
+  {id:79,cancion:"Can't Help Falling in Love",autor:"Elvis Presley",programa:"De Amor y Tiempo",tags:["romántico"]},
+  {id:80,cancion:"Yellow",autor:"Coldplay",programa:"De Amor y Tiempo",tags:[]},
+  {id:81,cancion:"A Thousand Years",autor:"Christina Perri",programa:"De Amor y Tiempo",tags:["romántico"]},
+  {id:82,cancion:"My Heart Will Go On",autor:"Céline Dion / James Horner",programa:"De Amor y Tiempo",tags:["romántico"]},
+  {id:83,cancion:"Iris",autor:"Goo Goo Dolls",programa:"De Amor y Tiempo",tags:[]},
+  {id:84,cancion:"Shallow",autor:"Lady Gaga / Bradley Cooper",programa:"De Amor y Tiempo",tags:[]},
+  {id:85,cancion:"Creep",autor:"Radiohead",programa:"De Amor y Tiempo",tags:[]},
+  {id:86,cancion:"Somebody That I Used to Know",autor:"Gotye",programa:"De Amor y Tiempo",tags:[]},
+  {id:87,cancion:"Nada (tango)",autor:"Julio Sosa",programa:"De Amor y Tiempo",tags:["tango"]},
+  {id:88,cancion:"Love of My Life",autor:"Queen",programa:"De Amor y Tiempo",tags:["balada"]},
+  {id:89,cancion:"Somewhere Only We Know",autor:"Keane",programa:"De Amor y Tiempo",tags:[]},
+  {id:90,cancion:"It's Been a Long, Long Time",autor:"Kitty Kallen",programa:"De Amor y Tiempo",tags:[]},
+  {id:91,cancion:"Marry You",autor:"Bruno Mars",programa:"De Amor y Tiempo",tags:["romántico"]},
+  {id:92,cancion:"We Will Rock You",autor:"Queen",programa:"Ecos de una Era",tags:[]},
+  {id:93,cancion:"Don't Stop Me Now",autor:"Queen",programa:"Ecos de una Era",tags:[]},
+  {id:94,cancion:"Crazy Little Thing Called Love",autor:"Queen",programa:"Ecos de una Era",tags:[]},
+  {id:95,cancion:"Somebody to Love",autor:"Queen",programa:"Ecos de una Era",tags:[]},
+  {id:96,cancion:"Your Song",autor:"Elton John",programa:"Ecos de una Era",tags:["balada"]},
+  {id:97,cancion:"I'm Still Standing",autor:"Elton John",programa:"Ecos de una Era",tags:[]},
+  {id:98,cancion:"Africa",autor:"Toto",programa:"Ecos de una Era",tags:[]},
+  {id:99,cancion:"Pamela",autor:"Toto",programa:"Ecos de una Era",tags:[]},
+  {id:100,cancion:"Heroes",autor:"David Bowie",programa:"Ecos de una Era",tags:[]},
+  {id:101,cancion:"Life on Mars?",autor:"David Bowie",programa:"Ecos de una Era",tags:[]},
+  {id:102,cancion:"Hotel California",autor:"Eagles",programa:"Ecos de una Era",tags:[]},
+  {id:103,cancion:"Sultans of Swing",autor:"Dire Straits",programa:"Ecos de una Era",tags:[]},
+  {id:104,cancion:"Money for Nothing",autor:"Dire Straits",programa:"Ecos de una Era",tags:[]},
+  {id:105,cancion:"Every Breath You Take",autor:"The Police",programa:"Ecos de una Era",tags:["romántico"]},
+  {id:106,cancion:"Don't You (Forget About Me)",autor:"Simple Minds",programa:"Ecos de una Era",tags:[]},
+  {id:107,cancion:"Roxanne",autor:"The Police",programa:"Ecos de una Era",tags:[]},
+  {id:108,cancion:"With or Without You",autor:"U2",programa:"Ecos de una Era",tags:["balada"]},
+  {id:109,cancion:"Sunday Bloody Sunday",autor:"U2",programa:"Ecos de una Era",tags:[]},
+  {id:110,cancion:"One",autor:"U2",programa:"Ecos de una Era",tags:["balada"]},
+  {id:111,cancion:"Comfortably Numb",autor:"Pink Floyd",programa:"Ecos de una Era",tags:[]},
+  {id:112,cancion:"Wish You Were Here",autor:"Pink Floyd",programa:"Ecos de una Era",tags:["balada"]},
+  {id:113,cancion:"Paint It Black",autor:"The Rolling Stones",programa:"Ecos de una Era",tags:[]},
+  {id:114,cancion:"Wild Horses",autor:"The Rolling Stones",programa:"Ecos de una Era",tags:["balada"]},
+  {id:115,cancion:"While My Guitar Gently Weeps",autor:"The Beatles",programa:"Ecos de una Era",tags:["balada"]},
+  {id:116,cancion:"Yesterday",autor:"The Beatles",programa:"Ecos de una Era",tags:["balada"]},
+  {id:117,cancion:"Let It Be",autor:"The Beatles",programa:"Ecos de una Era",tags:[]},
+  {id:118,cancion:"Hey Jude",autor:"The Beatles",programa:"Ecos de una Era",tags:[]},
+  {id:119,cancion:"Come Together",autor:"The Beatles",programa:"Ecos de una Era",tags:[]},
+  {id:120,cancion:"Light My Fire",autor:"The Doors",programa:"Ecos de una Era",tags:[]},
+  {id:121,cancion:"Riders on the Storm",autor:"The Doors",programa:"Ecos de una Era",tags:[]},
+  {id:122,cancion:"Purple Haze",autor:"Jimi Hendrix",programa:"Ecos de una Era",tags:[]},
+  {id:123,cancion:"All Along the Watchtower",autor:"Bob Dylan / Jimi Hendrix",programa:"Ecos de una Era",tags:[]},
+  {id:130,cancion:"A Whiter Shade of Pale",autor:"Procol Harum",programa:"Ecos de una Era",tags:["balada"]},
+  {id:131,cancion:"Have You Ever Seen the Rain",autor:"CCR",programa:"Ecos de una Era",tags:[]},
+  {id:132,cancion:"Proud Mary",autor:"CCR / Tina Turner",programa:"Ecos de una Era",tags:[]},
+  {id:140,cancion:"Back in Black",autor:"AC/DC",programa:"Leyendas del Rock",tags:[]},
+  {id:141,cancion:"Highway to Hell",autor:"AC/DC",programa:"Leyendas del Rock",tags:[]},
+  {id:142,cancion:"Thunderstruck",autor:"AC/DC",programa:"Leyendas del Rock",tags:[]},
+  {id:143,cancion:"Sweet Child O' Mine",autor:"Guns N' Roses",programa:"Leyendas del Rock",tags:[]},
+  {id:144,cancion:"Stairway to Heaven",autor:"Led Zeppelin",programa:"Leyendas del Rock",tags:[]},
+  {id:145,cancion:"Bohemian Rhapsody",autor:"Queen",programa:"Leyendas del Rock",tags:[]},
+  {id:146,cancion:"November Rain",autor:"Guns N' Roses",programa:"Leyendas del Rock",tags:["balada"]},
+  {id:147,cancion:"Nothing Else Matters",autor:"Metallica",programa:"Leyendas del Rock",tags:["balada"]},
+  {id:148,cancion:"Comfortably Numb",autor:"Pink Floyd",programa:"Leyendas del Rock",tags:[]},
+  {id:149,cancion:"Hotel California",autor:"Eagles",programa:"Leyendas del Rock",tags:[]},
+  {id:150,cancion:"Smells Like Teen Spirit",autor:"Nirvana",programa:"Leyendas del Rock",tags:[]},
+  {id:151,cancion:"Paranoid",autor:"Black Sabbath",programa:"Leyendas del Rock",tags:[]},
+  {id:152,cancion:"Enter Sandman",autor:"Metallica",programa:"Leyendas del Rock",tags:[]},
+  {id:153,cancion:"The Trooper",autor:"Iron Maiden",programa:"Leyendas del Rock",tags:[]},
+  {id:200,cancion:"Love Me Like You Do",autor:"Ellie Goulding",programa:"Repertorio extra",tags:["romántico"]},
+  {id:201,cancion:"I See the Light",autor:"Alan Menken",programa:"Repertorio extra",tags:["romántico"]},
+  {id:202,cancion:"Himno a la Alegría",autor:"Beethoven",programa:"Repertorio extra",tags:["clásico"]},
+  {id:203,cancion:"Pequeña Serenata Nocturna",autor:"Mozart",programa:"Repertorio extra",tags:["clásico"]},
+  {id:204,cancion:"Canon in D",autor:"Pachelbel",programa:"Repertorio extra",tags:["clásico","romántico"]},
+  {id:205,cancion:"Vals N° 2",autor:"Dmitri Shostakovich",programa:"Repertorio extra",tags:["clásico"]},
+  {id:206,cancion:"Spring (Four Seasons)",autor:"Vivaldi",programa:"Repertorio extra",tags:["clásico"]},
+];
+
+// ── PROGRAM EMOJI MAP ──
+const PROG_EMOJI = {
+  "Postales Argentinas":"🇦🇷",
+  "Glamour en Movimiento":"✨",
+  "Luces del Presente":"💫",
+  "A.D.N.: Argentina De Noche":"🎸",
+  "El Arte del Soundtrack":"🎬",
+  "De Amor y Tiempo":"❤️",
+  "Ecos de una Era":"🎶",
+  "Leyendas del Rock":"🤘",
+  "Repertorio extra":"🎵",
+};
+
+// ── STATE ──
+let selected = new Set();
+let activeFilter = 'all';
+let collapsed = new Set();
+
+// ── INIT ──
+function startApp() {
+  document.getElementById('welcomeScreen').classList.add('hidden');
+  buildFilters();
+  renderCatalog();
+  setTimeout(()=>document.getElementById('welcomeScreen').remove(), 700);
+}
+
+function buildFilters() {
+  const progs = [...new Set(SONGS.map(s=>s.programa))];
+  const row = document.getElementById('filtersRow');
+  let html = `<button class="filter-btn active" data-f="all" onclick="setFilter('all',this)">Todos</button>`;
+  progs.forEach(p => {
+    const e = PROG_EMOJI[p]||'🎵';
+    html += `<button class="filter-btn" data-f="${esc(p)}" onclick="setFilter('${esc(p)}',this)">${e} ${p}</button>`;
+  });
+  row.innerHTML = html;
+}
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCatalog();
+}
+
+function renderCatalog() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const content = document.getElementById('catalogContent');
+
+  let list = SONGS.filter(s => {
+    const matchFilter = activeFilter === 'all' || s.programa === activeFilter;
+    const matchSearch = !q || s.cancion.toLowerCase().includes(q) || s.autor.toLowerCase().includes(q) || s.programa.toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  });
+
+  if (!list.length) {
+    content.innerHTML = `<div class="empty"><div class="empty-icon">🎵</div>No encontramos canciones con esa búsqueda.<br>Probá con otro término.</div>`;
+    return;
+  }
+
+  const byProg = {};
+  list.forEach(s => { if(!byProg[s.programa]) byProg[s.programa] = []; byProg[s.programa].push(s); });
+
+  let html = '';
+  for (const prog in byProg) {
+    const songs = byProg[prog];
+    const isCollapsed = collapsed.has(prog);
+    const emoji = PROG_EMOJI[prog] || '🎵';
+    html += `<div class="prog-group${isCollapsed?' collapsed':''}" id="pg-${esc(prog)}">
+      <div class="prog-header" onclick="toggleProg('${esc(prog)}')">
+        <div class="prog-name">${emoji} ${esc(prog)}</div>
+        <div style="display:flex;align-items:center;gap:.7rem">
+          <div class="prog-count">${songs.length} canciones</div>
+          <div class="prog-chevron">▼</div>
+        </div>
+      </div>
+      <div class="prog-songs">
+        ${songs.map(s => renderCard(s, q)).join('')}
+      </div>
+    </div>`;
+  }
+  content.innerHTML = html;
+}
+
+function renderCard(s, q='') {
+  const sel = selected.has(s.id);
+  let name = esc(s.cancion);
+  let autor = esc(s.autor);
+  if (q) {
+    name = name.replace(new RegExp(`(${esc(q)})`, 'gi'), '<span class="highlight">$1</span>');
+    autor = autor.replace(new RegExp(`(${esc(q)})`, 'gi'), '<span class="highlight">$1</span>');
+  }
+  const tagsHtml = s.tags.length ? `<div class="card-tags">${s.tags.map(t=>`<span class="card-tag">${esc(t)}</span>`).join('')}</div>` : '';
+  return `<div class="song-card${sel?' selected':''}" onclick="toggle(${s.id})" id="sc-${s.id}">
+    <div class="card-name">${name}</div>
+    <div class="card-autor">${autor}</div>
+    ${tagsHtml}
+  </div>`;
+}
+
+function toggle(id) {
+  if (selected.has(id)) { selected.delete(id); } else { selected.add(id); }
+  const card = document.getElementById(`sc-${id}`);
+  if (card) card.classList.toggle('selected', selected.has(id));
+  updateBar();
+}
+
+function toggleProg(prog) {
+  if (collapsed.has(prog)) collapsed.delete(prog); else collapsed.add(prog);
+  const el = document.getElementById(`pg-${prog}`);
+  if (el) el.classList.toggle('collapsed', collapsed.has(prog));
+}
+
+function updateBar() {
+  const bar = document.getElementById('selBar');
+  const n = selected.size;
+  document.getElementById('selNum').textContent = n;
+  if (n > 0) {
+    bar.classList.add('visible');
+    const names = SONGS.filter(s=>selected.has(s.id)).map(s=>s.cancion).slice(0,3).join(', ');
+    document.getElementById('selPreview').textContent = names + (selected.size > 3 ? '…' : '');
+  } else {
+    bar.classList.remove('visible');
+  }
+}
+
+function openModal() {
+  renderModal();
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(e) { if(e.target===document.getElementById('modalOverlay')) closeModalBtn(); }
+function closeModalBtn() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+function renderModal() {
+  const songs = SONGS.filter(s => selected.has(s.id));
+  if (!songs.length) {
+    document.getElementById('modalBody').innerHTML = `<div class="empty"><div class="empty-icon">🎵</div>Aún no elegiste canciones.<br>Tocá cualquier canción para agregarla.</div>`;
+    return;
+  }
+  document.getElementById('modalBody').innerHTML = songs.map((s,i) => `
+    <div class="list-item">
+      <div class="list-num">${i+1}</div>
+      <div class="list-info">
+        <div class="list-name">${esc(s.cancion)}</div>
+        <div class="list-autor">${esc(s.autor)}</div>
+      </div>
+      <button class="list-remove" onclick="toggle(${s.id});renderModal();" title="Quitar">✕</button>
+    </div>`).join('');
+}
+
+function clearAll() {
+  selected.clear();
+  updateBar();
+  renderModal();
+  renderCatalog();
+}
+
+function goToSend() {
+  if (selected.size === 0) { alert('Elegí al menos una canción primero 🎵'); return; }
+  closeModalBtn();
+  document.getElementById('mainScreen').style.display = 'none';
+  const ss = document.getElementById('sendScreen');
+  ss.style.display = 'block';
+  // update steps
+  setStep(2);
+  // populate summary
+  const songs = SONGS.filter(s=>selected.has(s.id));
+  document.getElementById('sendCount').textContent = songs.length;
+  document.getElementById('sendSongsList').innerHTML = songs.map(s=>`<li>${esc(s.cancion)} <span style="opacity:.5;font-size:.65rem">· ${esc(s.autor)}</span></li>`).join('');
+  // build WA link
+  buildWALink(songs);
+  window.scrollTo(0,0);
+}
+
+function buildWALink(songs) {
+  const nombre = document.getElementById('fieldNombre').value.trim();
+  const tel = document.getElementById('fieldTel').value.trim();
+  const evento = document.getElementById('fieldEvento').value.trim();
+  const fecha = document.getElementById('fieldFecha').value.trim();
+  const mensaje = document.getElementById('fieldMensaje').value.trim();
+
+  const list = songs.map((s,i)=>`  ${i+1}. ${s.cancion} (${s.autor})`).join('\n');
+  let text = `¡Hola! Soy ${nombre||'[tu nombre]'} y me gustaría contratar a Ensamble Vivace.\n\n`;
+  if (evento) text += `📅 Evento: ${evento}\n`;
+  if (fecha) text += `🗓 Fecha: ${fecha}\n`;
+  if (tel) text += `📱 Mi contacto: ${tel}\n`;
+  text += `\n🎵 Mis canciones favoritas del repertorio:\n${list}`;
+  if (mensaje) text += `\n\n💬 ${mensaje}`;
+
+  const waNum = '543874043274';
+  document.getElementById('waLink').href = `https://wa.me/${waNum}?text=${encodeURIComponent(text)}`;
+}
+
+// Update WA link when form fields change
+['fieldNombre','fieldTel','fieldEvento','fieldFecha','fieldMensaje'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', () => {
+    const songs = SONGS.filter(s=>selected.has(s.id));
+    buildWALink(songs);
+  });
+});
+
+// WA button click → show success
+document.getElementById('waLink').addEventListener('click', () => {
+  setTimeout(showSuccess, 800);
+});
+
+function showSuccess() {
+  document.getElementById('successScreen').classList.add('visible');
+  setStep(3);
+}
+
+function goBack() {
+  document.getElementById('sendScreen').style.display = 'none';
+  document.getElementById('mainScreen').style.display = 'block';
+  setStep(1);
+  window.scrollTo(0,0);
+}
+
+function resetApp() {
+  selected.clear();
+  document.getElementById('successScreen').classList.remove('visible');
+  document.getElementById('sendScreen').style.display = 'none';
+  document.getElementById('mainScreen').style.display = 'block';
+  updateBar();
+  renderCatalog();
+  setStep(1);
+  ['fieldNombre','fieldTel','fieldEvento','fieldFecha','fieldMensaje'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  window.scrollTo(0,0);
+}
+
+function setStep(n) {
+  [1,2,3].forEach(i => {
+    const el = document.getElementById(`step${i}`);
+    el.classList.remove('active','done');
+    if (i === n) el.classList.add('active');
+    else if (i < n) el.classList.add('done');
+  });
+}
+
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// Auto start if user navigates back
+if (document.readyState === 'complete') {
+  // page already loaded, wait for click
+}
+</script>
+</body>
+</html>
