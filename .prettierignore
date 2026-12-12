@@ -1,0 +1,5 @@
+# Lo genera pnpm; no se edita a mano
+pnpm-lock.yaml
+
+# Material de referencia: los HTML originales y el diagnóstico quedan tal cual
+docs/
