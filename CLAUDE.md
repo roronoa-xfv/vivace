@@ -23,3 +23,8 @@ los bugs, las atribuciones corregidas y el plan por fases.
   lleva el campo `activa` para que el ensamble pueda dar de baja lo que ya no toca.
 - Componentes de UI propios en `src/components/` y siempre en Preact
   (`preact/hooks`, no `react`). React queda solo para Keystatic.
+
+## Pendientes
+
+- Configurar `site` en astro.config.mjs y el sitemap al definir el despliegue
+  (sin dominio por ahora).
